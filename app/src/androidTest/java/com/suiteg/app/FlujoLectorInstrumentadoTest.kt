@@ -11,6 +11,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.suiteg.app.lector.EstadoLectorUi
+import com.suiteg.app.pedal.aEventoTecla
 import com.suiteg.navegacion.FaseLector
 import com.suiteg.navegacion.entrada.Accion
 import com.suiteg.navegacion.entrada.ClaveTecla
@@ -47,23 +48,21 @@ class FlujoLectorInstrumentadoTest {
                     ui.fase == FaseLector.LEYENDO && ui.totalPaginas == 2 && ui.pagina == 0
                 }
 
-                app.contenedor.guardarMapa(
-                    MapaTeclas.VACIO.asignar(
-                        Accion.SIGUIENTE,
-                        listOf(ClaveTecla("", KeyEvent.KEYCODE_A)),
-                    ),
-                )
+                val ahora = SystemClock.uptimeMillis()
+                val pulsacion = KeyEvent(ahora, ahora, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_A, 0)
+                // El evento sintético va al teclado virtual (deviceId = -1), que en el emulador tiene su
+                // propio descriptor. La tecla se asigna con ese mismo descriptor, como haría la app al aprenderla.
+                val clave = pulsacion.aEventoTecla().let { ClaveTecla(it.descriptorDispositivo, it.keyCode) }
+                app.contenedor.guardarMapa(MapaTeclas.VACIO.asignar(Accion.SIGUIENTE, listOf(clave)))
                 scenario.onActivity { activity ->
-                    val ahora = SystemClock.uptimeMillis()
                     assertTrue(
-                        activity.dispatchKeyEvent(
-                            KeyEvent(ahora, ahora, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_A, 0),
-                        ),
+                        "El pedal no consumió la tecla asignada $clave",
+                        activity.dispatchKeyEvent(pulsacion),
                     )
                 }
                 esperarEstado(app) { it.indiceVista == 1 && it.pagina == 1 }
 
-                assertTrue(device.wait(Until.hasObject(By.text("Bloquear")), 10_000))
+                assertTrue("No apareció el botón Bloquear", device.wait(Until.hasObject(By.text("Bloquear")), 10_000))
                 device.findObject(By.text("Bloquear")).click()
                 esperarEstado(app) { it.bloqueado }
                 device.pressBack()
