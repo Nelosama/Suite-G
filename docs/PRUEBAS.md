@@ -10,6 +10,12 @@
 - `SesionLargaTest` / `SesionLargaTempoTest`: 2 h simuladas.
 - `ManifiestoTest`: sin `INTERNET`.
 
+## En emulador (GitHub Actions)
+El job `pruebas-instrumentadas` ejecuta únicamente `:app:connectedDebugAndroidTest` en un emulador API 35 (`x86_64`, `google_apis`).
+El emulador usa `-accel auto` para aprovechar KVM en runners Linux que lo soporten; la representación gráfica es SwiftShader por ser headless.
+La prueba instrumentada importa una partitura PDF mínima generada por el propio test, confirma la lectura de sus dos páginas,
+avanza a la segunda con un evento de tecla asignado al pedal y comprueba el bloqueo de concierto y que Atrás no lo desactive.
+
 ## En la tablet (manual)
 1. **Latencia**: Ajustes → «Mostrar latencia del pedal»; pisa 50 veces. Se muestra p50/p95/p99 desde el `KeyEvent` hasta el fotograma. Objetivo: p95 < 50 ms con la página en caché.
 2. **Resistencia**: lector abierto 2 h, pedal cada pocos segundos, `adb shell dumpsys meminfo com.suiteg.partituras` al inicio y cada 30 min: «Native Heap» y «Graphics» deben estabilizarse.

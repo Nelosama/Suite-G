@@ -6,6 +6,37 @@ on:
   workflow_dispatch:
 
 jobs:
+  pruebas-instrumentadas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pruebas instrumentadas en emulador API 35
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel auto
+          script: ./gradlew :app:connectedDebugAndroidTest --stacktrace --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: informes-pruebas-instrumentadas
+          path: app/build/reports/androidTests/
+          if-no-files-found: ignore
+
   construir:
     runs-on: ubuntu-latest
     steps:

@@ -12,6 +12,7 @@ android {
     defaultConfig {
         applicationId = "com.suiteg.partituras"
         minSdk = 29
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // targetSdk 35: a partir de 36 Android ignora el bloqueo de orientación en tablets (ver docs/RIESGOS.md, R7).
         targetSdk = 35
         versionCode = 1
@@ -64,4 +65,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(kotlin("test-junit"))
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
